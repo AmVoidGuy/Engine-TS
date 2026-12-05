@@ -14,6 +14,7 @@ import Npc from '#/engine/entity/Npc.js';
 import Obj from '#/engine/entity/Obj.js';
 import World from '#/engine/World.js';
 import Zone from '#/engine/zone/Zone.js';
+import InstanceZone from '#/engine/zone/InstanceZone.js';
 import ZoneGrid from '#/engine/zone/ZoneGrid.js';
 import ZoneMap from '#/engine/zone/ZoneMap.js';
 import Packet from '#/io/Packet.js';
@@ -123,6 +124,16 @@ export default class GameMap {
     }
 
     isFreeToPlay(x: number, z: number): boolean {
+        if (CoordGrid.isInstanceX(x)) {
+            for (let level = 0; level < 4; level++) {
+                const zone = this.zonemap.getZoneIfExists(x, z, level);
+                if (zone instanceof InstanceZone && zone.hasAssignedTemplate) {
+                    // Check if instanced zone is allowed on f2p
+                    return this.freemap.has(ZoneMap.zoneIndex(zone.source.x << 3, zone.source.z << 3, 0));
+                }
+            }
+            return false;
+        }
         return this.freemap.has(ZoneMap.zoneIndex(x, z, 0)); // level does not matter here.
     }
 
