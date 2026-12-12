@@ -23,7 +23,7 @@ jobs:
           - 3306:3306
         options: --health-cmd="mysqladmin ping -h localhost -uroot -ppassword" --health-interval=10s --health-timeout=5s --health-retries=3
 
-    ssteps:
+    steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
@@ -37,6 +37,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Checkout submodules
+        run: git submodule update --init --force --checkout --depth=1 --remote
 
       - name: Run SQLite Migrations
         env:
